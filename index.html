@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Stats</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #fafafa;
+      --text: #111111;
+      --text-secondary: #666666;
+      --text-tertiary: #999999;
+      --border: rgba(0, 0, 0, 0.08);
+      --toggle-bg: rgba(0, 0, 0, 0.05);
+      --toggle-active: rgba(0, 0, 0, 0.1);
+      --progress-bg: rgba(0, 0, 0, 0.06);
+      --progress-fill: #111111;
+      --input-bg: #ffffff;
+      --input-border: #dddddd;
+      --btn-bg: #111111;
+      --btn-text: #fafafa;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+      --font-body: var(--font-sans);
+      --font-number: var(--font-mono);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0a0a0a;
+        --text: #e8e8e8;
+        --text-secondary: #888888;
+        --text-tertiary: #555555;
+        --border: rgba(255, 255, 255, 0.08);
+        --toggle-bg: rgba(255, 255, 255, 0.06);
+        --toggle-active: rgba(255, 255, 255, 0.12);
+        --progress-bg: rgba(255, 255, 255, 0.08);
+        --progress-fill: #e8e8e8;
+        --input-bg: #141414;
+        --input-border: #333333;
+        --btn-bg: #e8e8e8;
+        --btn-text: #0a0a0a;
+      }
+    }
+
+    html.font-mono {
+      --font-body: var(--font-mono);
+      --font-number: var(--font-mono);
+    }
+
+    html.font-sans {
+      --font-body: var(--font-sans);
+      --font-number: var(--font-sans);
+    }
+
+    html.font-mix {
+      --font-body: var(--font-sans);
+      --font-number: var(--font-mono);
+    }
+
+    html {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      transition: opacity 0.4s ease;
+    }
+
+    /* --- Landing Screen --- */
+
+    .landing {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .landing.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .landing-tagline {
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      font-weight: 300;
+      color: var(--text-secondary);
+      margin-bottom: 2.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .landing-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .landing-input {
+      font-family: var(--font-number);
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      padding: 0.8rem 1.4rem;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s ease;
+      text-align: center;
+      min-width: 220px;
+    }
+
+    .landing-input:focus {
+      border-color: var(--text-secondary);
+    }
+
+    .landing-btn {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 0.7rem 2.4rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+      letter-spacing: 0.02em;
+    }
+
+    .landing-btn:hover {
+      opacity: 0.85;
+    }
+
+    .landing-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* --- Font Toggle --- */
+
+    .font-toggle {
+      position: fixed;
+      top: 1.2rem;
+      right: 1.2rem;
+      z-index: 200;
+      display: flex;
+      gap: 2px;
+      background: var(--toggle-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 6px;
+      padding: 3px;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .font-toggle.visible {
+      opacity: 1;
+    }
+
+    .font-toggle button {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 0.3rem 0.65rem;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .font-toggle button.active {
+      background: var(--toggle-active);
+      color: var(--text);
+    }
+
+    .font-toggle button:hover:not(.active) {
+      color: var(--text);
+    }
+
+    /* --- Reset Button --- */
+
+    .reset-btn {
+      position: fixed;
+      bottom: 1.2rem;
+      right: 1.2rem;
+      z-index: 200;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 400;
+      padding: 0.3rem 0.65rem;
+      border: none;
+      border-radius: 4px;
+      background: var(--toggle-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-tertiary);
+      cursor: pointer;
+      transition: opacity 0.5s ease, color 0.2s ease;
+      opacity: 0;
+      letter-spacing: 0.03em;
+    }
+
+    .reset-btn.visible {
+      opacity: 1;
+    }
+
+    .reset-btn:hover {
+      color: var(--text-secondary);
+    }
+
+    /* --- Dashboard --- */
+
+    .dashboard {
+      display: none;
+      height: 100vh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+    }
+
+    .dashboard.active {
+      display: block;
+    }
+
+    .section {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: start;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .stat-number {
+      font-family: var(--font-number);
+      font-size: clamp(3rem, 12vw, 8rem);
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 0.8rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .stat-number.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stat-label {
+      font-family: var(--font-body);
+      font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s ease 0.15s, transform 0.6s ease 0.15s;
+    }
+
+    .stat-label.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stat-subtitle {
+      font-family: var(--font-body);
+      font-size: clamp(0.8rem, 2vw, 1rem);
+      font-weight: 300;
+      color: var(--text-tertiary);
+      text-align: center;
+      max-width: 400px;
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
+    }
+
+    .stat-subtitle.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* --- Progress Bar (year elapsed) --- */
+
+    .progress-container {
+      width: min(300px, 70vw);
+      margin-top: 1.5rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
+    }
+
+    .progress-container.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: var(--progress-bg);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: var(--progress-fill);
+      border-radius: 2px;
+      transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* --- Scroll Indicator --- */
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0;
+      animation: fadeInHint 1s ease 1.8s forwards;
+    }
+
+    .scroll-hint-text {
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      color: var(--text-tertiary);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .scroll-hint-arrow {
+      width: 16px;
+      height: 16px;
+      border-right: 1.5px solid var(--text-tertiary);
+      border-bottom: 1.5px solid var(--text-tertiary);
+      transform: rotate(45deg);
+      animation: bounceArrow 2s ease-in-out infinite;
+    }
+
+    @keyframes fadeInHint {
+      to { opacity: 1; }
+    }
+
+    @keyframes bounceArrow {
+      0%, 100% { transform: rotate(45deg) translateY(0); }
+      50% { transform: rotate(45deg) translateY(4px); }
+    }
+
+    /* --- Responsive --- */
+
+    @media (max-width: 480px) {
+      .font-toggle {
+        top: 0.8rem;
+        right: 0.8rem;
+      }
+
+      .font-toggle button {
+        font-size: 0.6rem;
+        padding: 0.25rem 0.5rem;
+      }
+
+      .reset-btn {
+        bottom: 0.8rem;
+        right: 0.8rem;
+        font-size: 0.6rem;
+      }
+
+      .section {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Landing Screen -->
+  <div class="landing" id="landing">
+    <p class="landing-tagline">How long have you been here?</p>
+    <form class="landing-form" id="landing-form">
+      <input
+        type="date"
+        class="landing-input"
+        id="birthday-input"
+        required
+        aria-label="Your birthday"
+      >
+      <button type="submit" class="landing-btn">Show me</button>
+    </form>
+  </div>
+
+  <!-- Font Toggle -->
+  <div class="font-toggle" id="font-toggle">
+    <button data-font="mono">Mono</button>
+    <button data-font="sans">Sans</button>
+    <button data-font="mix">Mix</button>
+  </div>
+
+  <!-- Reset -->
+  <button class="reset-btn" id="reset-btn">Reset</button>
+
+  <!-- Dashboard -->
+  <div class="dashboard" id="dashboard">
+
+    <div class="section" id="sec-days">
+      <span class="stat-number" data-stat="days">0</span>
+      <span class="stat-label">Days alive</span>
+      <span class="stat-subtitle" id="sub-days"></span>
+      <div class="scroll-hint">
+        <span class="scroll-hint-text">Scroll</span>
+        <div class="scroll-hint-arrow"></div>
+      </div>
+    </div>
+
+    <div class="section" id="sec-hours">
+      <span class="stat-number" data-stat="hours">0</span>
+      <span class="stat-label">Hours alive</span>
+      <span class="stat-subtitle" id="sub-hours"></span>
+    </div>
+
+    <div class="section" id="sec-heartbeats">
+      <span class="stat-number" data-stat="heartbeats">0</span>
+      <span class="stat-label">Heartbeats</span>
+      <span class="stat-subtitle" id="sub-heartbeats"></span>
+    </div>
+
+    <div class="section" id="sec-breaths">
+      <span class="stat-number" data-stat="breaths">0</span>
+      <span class="stat-label">Breaths taken</span>
+      <span class="stat-subtitle" id="sub-breaths"></span>
+    </div>
+
+    <div class="section" id="sec-moons">
+      <span class="stat-number" data-stat="moons">0</span>
+      <span class="stat-label">Full moons witnessed</span>
+      <span class="stat-subtitle" id="sub-moons"></span>
+    </div>
+
+    <div class="section" id="sec-orbits">
+      <span class="stat-number" data-stat="orbits">0</span>
+      <span class="stat-label">Trips around the sun</span>
+      <span class="stat-subtitle" id="sub-orbits"></span>
+    </div>
+
+    <div class="section" id="sec-year">
+      <span class="stat-number" data-stat="year">0%</span>
+      <span class="stat-label">Of this year elapsed</span>
+      <span class="stat-subtitle" id="sub-year"></span>
+      <div class="progress-container" id="progress-container">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="sec-milestone">
+      <span class="stat-number" data-stat="milestone">0</span>
+      <span class="stat-label">Days until next milestone</span>
+      <span class="stat-subtitle" id="sub-milestone"></span>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => document.querySelectorAll(sel);
+
+      const landing = $('#landing');
+      const form = $('#landing-form');
+      const input = $('#birthday-input');
+      const dashboard = $('#dashboard');
+      const fontToggle = $('#font-toggle');
+      const resetBtn = $('#reset-btn');
+
+      // --- Font toggle ---
+
+      function setFont(pref) {
+        document.documentElement.classList.remove('font-mono', 'font-sans', 'font-mix');
+        document.documentElement.classList.add('font-' + pref);
+        $$('.font-toggle button').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.font === pref);
+        });
+        localStorage.setItem('fontPref', pref);
+      }
+
+      fontToggle.addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') {
+          setFont(e.target.dataset.font);
+        }
+      });
+
+      setFont(localStorage.getItem('fontPref') || 'mix');
+
+      // --- Stats calculation ---
+
+      function computeStats(birthday) {
+        const now = new Date();
+        const birth = new Date(birthday);
+        const diffMs = now - birth;
+        const diffDays = diffMs / (1000 * 60 * 60 * 24);
+        const diffHours = diffMs / (1000 * 60 * 60);
+        const diffMinutes = diffMs / (1000 * 60);
+
+        const heartbeats = Math.floor(diffMinutes * 72);
+        const breaths = Math.floor(diffMinutes * 16);
+        const moons = Math.floor(diffDays / 29.53059);
+        const orbits = diffDays / 365.25;
+
+        const yearStart = new Date(now.getFullYear(), 0, 1);
+        const yearEnd = new Date(now.getFullYear() + 1, 0, 1);
+        const yearElapsed = ((now - yearStart) / (yearEnd - yearStart)) * 100;
+
+        const totalDays = Math.floor(diffDays);
+        const milestones = [1000, 2000, 3000, 4000, 5000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 35000, 40000];
+        let nextMilestone = null;
+        let daysToMilestone = 0;
+        for (const m of milestones) {
+          if (m > totalDays) {
+            nextMilestone = m;
+            daysToMilestone = m - totalDays;
+            break;
+          }
+        }
+        if (!nextMilestone) {
+          const nextRound = Math.ceil(totalDays / 5000) * 5000;
+          nextMilestone = nextRound;
+          daysToMilestone = nextRound - totalDays;
+        }
+
+        const nextBirthday = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
+        if (nextBirthday <= now) {
+          nextBirthday.setFullYear(now.getFullYear() + 1);
+        }
+        const daysToBirthday = Math.ceil((nextBirthday - now) / (1000 * 60 * 60 * 24));
+
+        return {
+          days: Math.floor(diffDays),
+          hours: Math.floor(diffHours),
+          heartbeats: heartbeats,
+          breaths: breaths,
+          moons: moons,
+          orbits: orbits,
+          yearElapsed: yearElapsed,
+          nextMilestone: nextMilestone,
+          daysToMilestone: daysToMilestone,
+          daysToBirthday: daysToBirthday,
+          ageYears: Math.floor(orbits),
+        };
+      }
+
+      function formatNumber(n) {
+        return Math.floor(n).toLocaleString('en-US');
+      }
+
+      function setSubtitles(stats) {
+        $('#sub-days').textContent = "That's " + formatNumber(stats.days / 7) + ' weeks, or about ' + stats.ageYears + ' years';
+        $('#sub-hours').textContent = formatNumber(stats.hours / 24) + ' of those were nighttime';
+        $('#sub-heartbeats').textContent = 'At an average resting rate of 72 beats per minute';
+        $('#sub-breaths').textContent = 'About 16 breaths every minute, without thinking about it';
+        $('#sub-moons').textContent = 'One full lunar cycle every 29.53 days';
+        $('#sub-orbits').textContent = 'Traveling at 107,000 km/h around the sun';
+
+        const daysLeft = Math.ceil((new Date(new Date().getFullYear() + 1, 0, 1) - new Date()) / (1000 * 60 * 60 * 24));
+        $('#sub-year').textContent = daysLeft + ' days left in ' + new Date().getFullYear();
+
+        const useMs = stats.daysToMilestone < stats.daysToBirthday;
+        if (useMs) {
+          $('#sub-milestone').textContent = formatNumber(stats.nextMilestone) + ' days alive is coming up';
+        } else {
+          $('#sub-milestone').textContent = 'Your next birthday is in ' + stats.daysToBirthday + ' days';
+        }
+      }
+
+      // --- Count-up animation ---
+
+      function easeOutExpo(t) {
+        return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      }
+
+      function animateNumber(el, target, duration, isDecimal, suffix) {
+        const start = performance.now();
+        suffix = suffix || '';
+
+        function tick(now) {
+          const elapsed = now - start;
+          const progress = Math.min(elapsed / duration, 1);
+          const eased = easeOutExpo(progress);
+          const current = eased * target;
+
+          if (isDecimal) {
+            el.textContent = current.toFixed(4) + suffix;
+          } else {
+            el.textContent = Math.floor(current).toLocaleString('en-US') + suffix;
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(tick);
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // --- IntersectionObserver ---
+
+      function setupObserver(stats) {
+        const statMap = {
+          days: { value: stats.days, decimal: false },
+          hours: { value: stats.hours, decimal: false },
+          heartbeats: { value: stats.heartbeats, decimal: false },
+          breaths: { value: stats.breaths, decimal: false },
+          moons: { value: stats.moons, decimal: false },
+          orbits: { value: stats.orbits, decimal: true },
+          year: { value: stats.yearElapsed, decimal: false, suffix: '%' },
+          milestone: {
+            value: stats.daysToMilestone < stats.daysToBirthday
+              ? stats.daysToMilestone
+              : stats.daysToBirthday,
+            decimal: false,
+          },
+        };
+
+        const observed = new Set();
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+
+              const section = entry.target;
+              const numberEl = section.querySelector('.stat-number');
+              const labelEl = section.querySelector('.stat-label');
+              const subtitleEl = section.querySelector('.stat-subtitle');
+              const progressEl = section.querySelector('.progress-container');
+
+              numberEl.classList.add('revealed');
+              labelEl.classList.add('revealed');
+              if (subtitleEl) subtitleEl.classList.add('revealed');
+              if (progressEl) progressEl.classList.add('revealed');
+
+              const stat = numberEl.dataset.stat;
+              if (stat && statMap[stat] && !observed.has(stat)) {
+                observed.add(stat);
+                const s = statMap[stat];
+                animateNumber(numberEl, s.value, 1500, s.decimal, s.suffix || '');
+
+                if (stat === 'year') {
+                  setTimeout(() => {
+                    $('#progress-fill').style.width = stats.yearElapsed.toFixed(1) + '%';
+                  }, 100);
+                }
+              }
+            });
+          },
+          { threshold: 0.4 }
+        );
+
+        $$('.section').forEach((sec) => observer.observe(sec));
+      }
+
+      // --- Launch dashboard ---
+
+      function launch(birthday) {
+        const stats = computeStats(birthday);
+        setSubtitles(stats);
+
+        landing.classList.add('hidden');
+
+        setTimeout(() => {
+          dashboard.classList.add('active');
+          fontToggle.classList.add('visible');
+          resetBtn.classList.add('visible');
+          setupObserver(stats);
+        }, 500);
+      }
+
+      // --- Form submit ---
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = input.value;
+        if (!val) return;
+        localStorage.setItem('birthday', val);
+        launch(val);
+      });
+
+      // --- Reset ---
+
+      resetBtn.addEventListener('click', () => {
+        localStorage.removeItem('birthday');
+        dashboard.classList.remove('active');
+        fontToggle.classList.remove('visible');
+        resetBtn.classList.remove('visible');
+        landing.classList.remove('hidden');
+        input.value = '';
+
+        $$('.stat-number').forEach((el) => {
+          el.classList.remove('revealed');
+          el.textContent = '0';
+        });
+        $$('.stat-label').forEach((el) => el.classList.remove('revealed'));
+        $$('.stat-subtitle').forEach((el) => el.classList.remove('revealed'));
+        $$('.progress-container').forEach((el) => el.classList.remove('revealed'));
+        $('#progress-fill').style.width = '0';
+      });
+
+      // --- Auto-launch if birthday stored ---
+
+      const stored = localStorage.getItem('birthday');
+      if (stored) {
+        input.value = stored;
+        launch(stored);
+      }
+    })();
+  </script>
+
+</body>
+</html>
