@@ -21,7 +21,10 @@
       --text: #111111;
       --text-secondary: #666666;
       --text-tertiary: #999999;
-      --border: rgba(0, 0, 0, 0.08);
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+      --card-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
       --toggle-bg: rgba(0, 0, 0, 0.05);
       --toggle-active: rgba(0, 0, 0, 0.1);
       --progress-bg: rgba(0, 0, 0, 0.06);
@@ -30,6 +33,9 @@
       --input-border: #dddddd;
       --btn-bg: #111111;
       --btn-text: #fafafa;
+      --icon-color: rgba(0, 0, 0, 0.04);
+      --thermo-track: rgba(0, 0, 0, 0.06);
+      --thermo-fill: rgba(0, 0, 0, 0.15);
       --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
       --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
       --font-body: var(--font-sans);
@@ -37,12 +43,15 @@
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
+      html.theme-auto {
         --bg: #0a0a0a;
         --text: #e8e8e8;
         --text-secondary: #888888;
         --text-tertiary: #555555;
-        --border: rgba(255, 255, 255, 0.08);
+        --card-bg: #141414;
+        --card-border: rgba(255, 255, 255, 0.06);
+        --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.1);
+        --card-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
         --toggle-bg: rgba(255, 255, 255, 0.06);
         --toggle-active: rgba(255, 255, 255, 0.12);
         --progress-bg: rgba(255, 255, 255, 0.08);
@@ -51,7 +60,32 @@
         --input-border: #333333;
         --btn-bg: #e8e8e8;
         --btn-text: #0a0a0a;
+        --icon-color: rgba(255, 255, 255, 0.04);
+        --thermo-track: rgba(255, 255, 255, 0.08);
+        --thermo-fill: rgba(255, 255, 255, 0.2);
       }
+    }
+
+    html.theme-dark {
+      --bg: #0a0a0a;
+      --text: #e8e8e8;
+      --text-secondary: #888888;
+      --text-tertiary: #555555;
+      --card-bg: #141414;
+      --card-border: rgba(255, 255, 255, 0.06);
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.1);
+      --card-hover-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
+      --toggle-bg: rgba(255, 255, 255, 0.06);
+      --toggle-active: rgba(255, 255, 255, 0.12);
+      --progress-bg: rgba(255, 255, 255, 0.08);
+      --progress-fill: #e8e8e8;
+      --input-bg: #141414;
+      --input-border: #333333;
+      --btn-bg: #e8e8e8;
+      --btn-text: #0a0a0a;
+      --icon-color: rgba(255, 255, 255, 0.04);
+      --thermo-track: rgba(255, 255, 255, 0.08);
+      --thermo-fill: rgba(255, 255, 255, 0.2);
     }
 
     html.font-mono {
@@ -73,12 +107,10 @@
       font-family: var(--font-body);
       background: var(--bg);
       color: var(--text);
-      scroll-behavior: smooth;
     }
 
     body {
       min-height: 100vh;
-      transition: opacity 0.4s ease;
     }
 
     /* --- Landing Screen --- */
@@ -156,13 +188,46 @@
       transform: scale(0.97);
     }
 
+    /* --- Top Bar --- */
+
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+
+    .top-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .top-bar-title {
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--text-tertiary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .top-bar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
     /* --- Font Toggle --- */
 
     .font-toggle {
-      position: fixed;
-      top: 1.2rem;
-      right: 1.2rem;
-      z-index: 200;
       display: flex;
       gap: 2px;
       background: var(--toggle-bg);
@@ -170,19 +235,13 @@
       -webkit-backdrop-filter: blur(12px);
       border-radius: 6px;
       padding: 3px;
-      opacity: 0;
-      transition: opacity 0.5s ease;
-    }
-
-    .font-toggle.visible {
-      opacity: 1;
     }
 
     .font-toggle button {
       font-family: var(--font-sans);
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 500;
-      padding: 0.3rem 0.65rem;
+      padding: 0.25rem 0.55rem;
       border: none;
       border-radius: 4px;
       background: transparent;
@@ -205,14 +264,10 @@
     /* --- Reset Button --- */
 
     .reset-btn {
-      position: fixed;
-      bottom: 1.2rem;
-      right: 1.2rem;
-      z-index: 200;
       font-family: var(--font-sans);
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       font-weight: 400;
-      padding: 0.3rem 0.65rem;
+      padding: 0.25rem 0.55rem;
       border: none;
       border-radius: 4px;
       background: var(--toggle-bg);
@@ -220,110 +275,227 @@
       -webkit-backdrop-filter: blur(12px);
       color: var(--text-tertiary);
       cursor: pointer;
-      transition: opacity 0.5s ease, color 0.2s ease;
-      opacity: 0;
+      transition: color 0.2s ease;
       letter-spacing: 0.03em;
-    }
-
-    .reset-btn.visible {
-      opacity: 1;
     }
 
     .reset-btn:hover {
       color: var(--text-secondary);
     }
 
+    /* --- Theme Toggle --- */
+
+    .theme-btn {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      line-height: 1;
+      padding: 0.2rem 0.5rem;
+      border: none;
+      border-radius: 4px;
+      background: var(--toggle-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--text);
+    }
+
+    .theme-btn-landing {
+      position: fixed;
+      top: 1.2rem;
+      right: 1.2rem;
+      z-index: 150;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      line-height: 1;
+      padding: 0.2rem 0.5rem;
+      border: none;
+      border-radius: 4px;
+      background: var(--toggle-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.2s ease, opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .theme-btn-landing:hover {
+      color: var(--text);
+    }
+
+    .theme-btn-landing.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     /* --- Dashboard --- */
 
     .dashboard {
       display: none;
-      height: 100vh;
-      overflow-y: auto;
-      scroll-snap-type: y mandatory;
+      padding: 5rem 1.5rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
     }
 
     .dashboard.active {
       display: block;
     }
 
-    .section {
-      height: 100vh;
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    /* --- Card --- */
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1.8rem 1.6rem;
+      box-shadow: var(--card-shadow);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      scroll-snap-align: start;
-      padding: 2rem;
+      gap: 0.4rem;
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
       position: relative;
+      overflow: hidden;
     }
 
-    .stat-number {
+    .card:hover {
+      box-shadow: var(--card-hover-shadow);
+      transform: translateY(-2px) scale(1);
+    }
+
+    .card.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.3s ease;
+    }
+
+    .card-label {
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-number {
       font-family: var(--font-number);
-      font-size: clamp(3rem, 12vw, 8rem);
+      font-size: clamp(2rem, 6vw, 3.2rem);
       font-weight: 300;
       letter-spacing: -0.03em;
-      line-height: 1.1;
-      margin-bottom: 0.8rem;
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      line-height: 1.15;
+      position: relative;
+      z-index: 1;
     }
 
-    .stat-number.revealed {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .stat-label {
+    .card-subtitle {
       font-family: var(--font-body);
-      font-size: clamp(0.9rem, 2.5vw, 1.3rem);
-      font-weight: 400;
-      color: var(--text-secondary);
-      margin-bottom: 0.5rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      opacity: 0;
-      transform: translateY(12px);
-      transition: opacity 0.6s ease 0.15s, transform 0.6s ease 0.15s;
-    }
-
-    .stat-label.revealed {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .stat-subtitle {
-      font-family: var(--font-body);
-      font-size: clamp(0.8rem, 2vw, 1rem);
+      font-size: 0.8rem;
       font-weight: 300;
       color: var(--text-tertiary);
-      text-align: center;
-      max-width: 400px;
-      line-height: 1.5;
-      opacity: 0;
-      transform: translateY(12px);
-      transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
+      line-height: 1.4;
+      margin-top: 0.2rem;
+      position: relative;
+      z-index: 1;
     }
 
-    .stat-subtitle.revealed {
+    /* --- Card Background Illustrations --- */
+
+    .card-icon {
+      position: absolute;
+      bottom: -8px;
+      right: -4px;
+      width: 120px;
+      height: 120px;
       opacity: 1;
-      transform: translateY(0);
+      pointer-events: none;
+      z-index: 0;
     }
 
-    /* --- Progress Bar (year elapsed) --- */
-
-    .progress-container {
-      width: min(300px, 70vw);
-      margin-top: 1.5rem;
-      opacity: 0;
-      transform: translateY(12px);
-      transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
+    .card-icon svg {
+      width: 100%;
+      height: 100%;
     }
 
-    .progress-container.revealed {
-      opacity: 1;
-      transform: translateY(0);
+    /* --- Thermometer (year elapsed card) --- */
+
+    .thermo-wrap {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 80%;
+      max-height: 140px;
+      z-index: 0;
     }
+
+    .thermo-track {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: calc(100% - 16px);
+      background: var(--thermo-track);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .thermo-mercury {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: var(--thermo-fill);
+      border-radius: 4px;
+      transition: height 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .thermo-bulb {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 16px;
+      background: var(--thermo-fill);
+      border-radius: 50%;
+    }
+
+    .thermo-ticks {
+      position: absolute;
+      top: 0;
+      right: -8px;
+      bottom: 16px;
+      width: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .thermo-tick {
+      width: 6px;
+      height: 1px;
+      background: var(--thermo-track);
+    }
+
+    /* --- Progress Bar (kept as fallback on mobile) --- */
 
     .progress-bar {
       width: 100%;
@@ -331,6 +503,9 @@
       background: var(--progress-bg);
       border-radius: 2px;
       overflow: hidden;
+      margin-top: 0.8rem;
+      position: relative;
+      z-index: 1;
     }
 
     .progress-fill {
@@ -341,73 +516,56 @@
       transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    /* --- Scroll Indicator --- */
-
-    .scroll-hint {
-      position: absolute;
-      bottom: 2rem;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4rem;
-      opacity: 0;
-      animation: fadeInHint 1s ease 1.8s forwards;
-    }
-
-    .scroll-hint-text {
-      font-family: var(--font-body);
-      font-size: 0.7rem;
-      color: var(--text-tertiary);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    .scroll-hint-arrow {
-      width: 16px;
-      height: 16px;
-      border-right: 1.5px solid var(--text-tertiary);
-      border-bottom: 1.5px solid var(--text-tertiary);
-      transform: rotate(45deg);
-      animation: bounceArrow 2s ease-in-out infinite;
-    }
-
-    @keyframes fadeInHint {
-      to { opacity: 1; }
-    }
-
-    @keyframes bounceArrow {
-      0%, 100% { transform: rotate(45deg) translateY(0); }
-      50% { transform: rotate(45deg) translateY(4px); }
-    }
-
     /* --- Responsive --- */
 
-    @media (max-width: 480px) {
-      .font-toggle {
-        top: 0.8rem;
-        right: 0.8rem;
+    @media (max-width: 640px) {
+      .dashboard {
+        padding: 4.5rem 1rem 2rem;
       }
 
-      .font-toggle button {
-        font-size: 0.6rem;
-        padding: 0.25rem 0.5rem;
+      .card-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
       }
 
-      .reset-btn {
-        bottom: 0.8rem;
-        right: 0.8rem;
-        font-size: 0.6rem;
+      .card {
+        padding: 1.4rem 1.2rem;
       }
 
-      .section {
-        padding: 1.5rem;
+      .card-number {
+        font-size: 2rem;
+      }
+
+      .card-icon {
+        width: 90px;
+        height: 90px;
+      }
+
+      .top-bar {
+        padding: 0.8rem 1rem;
+      }
+
+      .top-bar-title {
+        font-size: 0.7rem;
+      }
+
+      .thermo-wrap {
+        right: 16px;
+        max-height: 100px;
+      }
+    }
+
+    @media (min-width: 641px) and (max-width: 900px) {
+      .card-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
     }
   </style>
 </head>
 <body>
+
+  <!-- Landing Theme Toggle -->
+  <button class="theme-btn-landing" id="theme-btn-landing" title="Toggle theme"></button>
 
   <!-- Landing Screen -->
   <div class="landing" id="landing">
@@ -424,76 +582,176 @@
     </form>
   </div>
 
-  <!-- Font Toggle -->
-  <div class="font-toggle" id="font-toggle">
-    <button data-font="mono">Mono</button>
-    <button data-font="sans">Sans</button>
-    <button data-font="mix">Mix</button>
+  <!-- Top Bar -->
+  <div class="top-bar" id="top-bar">
+    <span class="top-bar-title">Life Stats</span>
+    <div class="top-bar-controls">
+      <div class="font-toggle" id="font-toggle">
+        <button data-font="mono">Mono</button>
+        <button data-font="sans">Sans</button>
+        <button data-font="mix">Mix</button>
+      </div>
+      <button class="theme-btn" id="theme-btn" title="Toggle theme"></button>
+      <button class="reset-btn" id="reset-btn">Reset</button>
+    </div>
   </div>
-
-  <!-- Reset -->
-  <button class="reset-btn" id="reset-btn">Reset</button>
 
   <!-- Dashboard -->
   <div class="dashboard" id="dashboard">
+    <div class="card-grid">
 
-    <div class="section" id="sec-days">
-      <span class="stat-number" data-stat="days">0</span>
-      <span class="stat-label">Days alive</span>
-      <span class="stat-subtitle" id="sub-days"></span>
-      <div class="scroll-hint">
-        <span class="scroll-hint-text">Scroll</span>
-        <div class="scroll-hint-arrow"></div>
+      <!-- Days alive: calendar/grid -->
+      <div class="card" data-delay="0">
+        <span class="card-label">Days alive</span>
+        <span class="card-number" data-stat="days">0</span>
+        <span class="card-subtitle" id="sub-days"></span>
+        <div class="card-icon">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="28" width="88" height="76" rx="8" stroke="currentColor" stroke-width="2" opacity="0.14"/>
+            <line x1="16" y1="48" x2="104" y2="48" stroke="currentColor" stroke-width="2" opacity="0.12"/>
+            <rect x="30" y="58" width="10" height="10" rx="2" fill="currentColor" opacity="0.10"/>
+            <rect x="50" y="58" width="10" height="10" rx="2" fill="currentColor" opacity="0.10"/>
+            <rect x="70" y="58" width="10" height="10" rx="2" fill="currentColor" opacity="0.10"/>
+            <rect x="30" y="76" width="10" height="10" rx="2" fill="currentColor" opacity="0.10"/>
+            <rect x="50" y="76" width="10" height="10" rx="2" fill="currentColor" opacity="0.10"/>
+            <rect x="70" y="76" width="10" height="10" rx="2" fill="currentColor" opacity="0.14"/>
+            <rect x="90" y="58" width="10" height="10" rx="2" fill="currentColor" opacity="0.08"/>
+            <line x1="36" y1="20" x2="36" y2="36" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.12"/>
+            <line x1="84" y1="20" x2="84" y2="36" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.12"/>
+          </svg>
+        </div>
       </div>
-    </div>
 
-    <div class="section" id="sec-hours">
-      <span class="stat-number" data-stat="hours">0</span>
-      <span class="stat-label">Hours alive</span>
-      <span class="stat-subtitle" id="sub-hours"></span>
-    </div>
+      <!-- Hours alive: hourglass -->
+      <div class="card" data-delay="1">
+        <span class="card-label">Hours alive</span>
+        <span class="card-number" data-stat="hours">0</span>
+        <span class="card-subtitle" id="sub-hours"></span>
+        <div class="card-icon">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M38 18h44M38 102h44" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.14"/>
+            <path d="M42 18v16c0 8 18 22 18 26s-18 18-18 26v16" stroke="currentColor" stroke-width="2" opacity="0.12"/>
+            <path d="M78 18v16c0 8-18 22-18 26s18 18 18 26v16" stroke="currentColor" stroke-width="2" opacity="0.12"/>
+            <path d="M48 94c0-6 12-14 12-14s12 8 12 14v8H48v-8z" fill="currentColor" opacity="0.10"/>
+            <circle cx="60" cy="58" r="2" fill="currentColor" opacity="0.12"/>
+            <circle cx="60" cy="64" r="1.5" fill="currentColor" opacity="0.10"/>
+            <circle cx="60" cy="69" r="1" fill="currentColor" opacity="0.08"/>
+          </svg>
+        </div>
+      </div>
 
-    <div class="section" id="sec-heartbeats">
-      <span class="stat-number" data-stat="heartbeats">0</span>
-      <span class="stat-label">Heartbeats</span>
-      <span class="stat-subtitle" id="sub-heartbeats"></span>
-    </div>
+      <!-- Heartbeats: pulse line -->
+      <div class="card" data-delay="2">
+        <span class="card-label">Heartbeats</span>
+        <span class="card-number" data-stat="heartbeats">0</span>
+        <span class="card-subtitle" id="sub-heartbeats"></span>
+        <div class="card-icon">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 65 L25 65 L32 50 L40 80 L48 35 L56 75 L62 55 L68 65 L112 65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.16"/>
+            <path d="M60 30c-8-14-28-14-28 2 0 20 28 36 28 36s28-16 28-36c0-16-20-16-28-2z" fill="currentColor" opacity="0.08"/>
+          </svg>
+        </div>
+      </div>
 
-    <div class="section" id="sec-breaths">
-      <span class="stat-number" data-stat="breaths">0</span>
-      <span class="stat-label">Breaths taken</span>
-      <span class="stat-subtitle" id="sub-breaths"></span>
-    </div>
+      <!-- Breaths taken: wind curves -->
+      <div class="card" data-delay="3">
+        <span class="card-label">Breaths taken</span>
+        <span class="card-number" data-stat="breaths">0</span>
+        <span class="card-subtitle" id="sub-breaths"></span>
+        <div class="card-icon">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 45 Q45 35, 70 45 Q85 50, 95 40" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.14"/>
+            <path d="M15 60 Q40 48, 65 60 Q85 68, 105 55" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.16"/>
+            <path d="M25 75 Q50 65, 75 75 Q90 80, 100 72" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.12"/>
+            <path d="M30 88 Q50 80, 68 88 Q80 92, 90 86" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.10"/>
+          </svg>
+        </div>
+      </div>
 
-    <div class="section" id="sec-moons">
-      <span class="stat-number" data-stat="moons">0</span>
-      <span class="stat-label">Full moons witnessed</span>
-      <span class="stat-subtitle" id="sub-moons"></span>
-    </div>
+      <!-- Full moons: crescent moon with stars -->
+      <div class="card" data-delay="4">
+        <span class="card-label">Full moons witnessed</span>
+        <span class="card-number" data-stat="moons">0</span>
+        <span class="card-subtitle" id="sub-moons"></span>
+        <div class="card-icon">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="58" cy="60" r="30" fill="currentColor" opacity="0.12"/>
+            <circle cx="72" cy="52" r="24" fill="var(--card-bg)"/>
+            <circle cx="35" cy="30" r="1.5" fill="currentColor" opacity="0.14"/>
+            <circle cx="88" cy="35" r="1" fill="currentColor" opacity="0.12"/>
+            <circle cx="95" cy="55" r="1.5" fill="currentColor" opacity="0.10"/>
+            <circle cx="82" cy="82" r="1" fill="currentColor" opacity="0.12"/>
+            <circle cx="25" cy="70" r="1" fill="currentColor" opacity="0.10"/>
+            <circle cx="42" cy="95" r="1.5" fill="currentColor" opacity="0.08"/>
+            <circle cx="100" cy="72" r="0.8" fill="currentColor" opacity="0.10"/>
+            <path d="M90 28l1.5 3 3 0.5-2.2 2 0.5 3L90 35l-2.8 1.5 0.5-3-2.2-2 3-0.5z" fill="currentColor" opacity="0.12"/>
+            <path d="M28 48l1 2 2 0.4-1.5 1.4 0.4 2L28 52.5l-1.9 1.3 0.4-2-1.5-1.4 2-0.4z" fill="currentColor" opacity="0.10"/>
+          </svg>
+        </div>
+      </div>
 
-    <div class="section" id="sec-orbits">
-      <span class="stat-number" data-stat="orbits">0</span>
-      <span class="stat-label">Trips around the sun</span>
-      <span class="stat-subtitle" id="sub-orbits"></span>
-    </div>
+      <!-- Trips around the sun: orbital rings -->
+      <div class="card" data-delay="5">
+        <span class="card-label">Trips around the sun</span>
+        <span class="card-number" data-stat="orbits">0</span>
+        <span class="card-subtitle" id="sub-orbits"></span>
+        <div class="card-icon">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="12" fill="currentColor" opacity="0.14"/>
+            <circle cx="60" cy="60" r="8" fill="currentColor" opacity="0.08"/>
+            <ellipse cx="60" cy="60" rx="40" ry="14" stroke="currentColor" stroke-width="1.5" opacity="0.12" transform="rotate(-20 60 60)"/>
+            <ellipse cx="60" cy="60" rx="50" ry="10" stroke="currentColor" stroke-width="1" opacity="0.10" transform="rotate(10 60 60)"/>
+            <circle cx="28" cy="50" r="3" fill="currentColor" opacity="0.12"/>
+            <circle cx="95" cy="65" r="2.5" fill="currentColor" opacity="0.10"/>
+          </svg>
+        </div>
+      </div>
 
-    <div class="section" id="sec-year">
-      <span class="stat-number" data-stat="year">0%</span>
-      <span class="stat-label">Of this year elapsed</span>
-      <span class="stat-subtitle" id="sub-year"></span>
-      <div class="progress-container" id="progress-container">
+      <!-- Year elapsed: thermometer -->
+      <div class="card" data-delay="6" style="padding-right: 56px;">
+        <span class="card-label">Of this year elapsed</span>
+        <span class="card-number" data-stat="year">0%</span>
+        <span class="card-subtitle" id="sub-year"></span>
         <div class="progress-bar">
           <div class="progress-fill" id="progress-fill"></div>
         </div>
+        <div class="thermo-wrap">
+          <div class="thermo-track">
+            <div class="thermo-mercury" id="thermo-mercury"></div>
+          </div>
+          <div class="thermo-bulb"></div>
+          <div class="thermo-ticks">
+            <span class="thermo-tick"></span>
+            <span class="thermo-tick"></span>
+            <span class="thermo-tick"></span>
+            <span class="thermo-tick"></span>
+            <span class="thermo-tick"></span>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="section" id="sec-milestone">
-      <span class="stat-number" data-stat="milestone">0</span>
-      <span class="stat-label">Days until next milestone</span>
-      <span class="stat-subtitle" id="sub-milestone"></span>
-    </div>
+      <!-- Next milestone: birthday cake -->
+      <div class="card" data-delay="7">
+        <span class="card-label">Next milestone</span>
+        <span class="card-number" data-stat="milestone">0</span>
+        <span class="card-subtitle" id="sub-milestone"></span>
+        <div class="card-icon">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="24" y="72" width="72" height="24" rx="4" fill="currentColor" opacity="0.10"/>
+            <rect x="30" y="56" width="60" height="20" rx="4" fill="currentColor" opacity="0.12"/>
+            <path d="M30 56c0 0 5 6 10 0s10 6 15 0 10 6 15 0 10 6 15 0 10 6 15 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.10"/>
+            <rect x="42" y="40" width="3" height="16" rx="1.5" fill="currentColor" opacity="0.12"/>
+            <rect x="58" y="36" width="3" height="20" rx="1.5" fill="currentColor" opacity="0.12"/>
+            <rect x="74" y="40" width="3" height="16" rx="1.5" fill="currentColor" opacity="0.12"/>
+            <ellipse cx="43.5" cy="37" rx="2.5" ry="4" fill="currentColor" opacity="0.14"/>
+            <ellipse cx="59.5" cy="33" rx="2.5" ry="4" fill="currentColor" opacity="0.14"/>
+            <ellipse cx="75.5" cy="37" rx="2.5" ry="4" fill="currentColor" opacity="0.14"/>
+            <path d="M18 96h84" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.10"/>
+          </svg>
+        </div>
+      </div>
 
+    </div>
   </div>
 
   <script>
@@ -505,8 +763,35 @@
       const form = $('#landing-form');
       const input = $('#birthday-input');
       const dashboard = $('#dashboard');
-      const fontToggle = $('#font-toggle');
-      const resetBtn = $('#reset-btn');
+      const topBar = $('#top-bar');
+
+      // --- Theme toggle ---
+
+      const themeBtn = $('#theme-btn');
+      const themeBtnLanding = $('#theme-btn-landing');
+      const themeOrder = ['auto', 'light', 'dark'];
+      const themeIcons = { auto: '\u25D0', light: '\u2600', dark: '\u263E' };
+
+      function applyTheme(theme) {
+        document.documentElement.classList.remove('theme-auto', 'theme-light', 'theme-dark');
+        document.documentElement.classList.add('theme-' + theme);
+        themeBtn.textContent = themeIcons[theme];
+        themeBtnLanding.textContent = themeIcons[theme];
+        themeBtn.title = 'Theme: ' + theme;
+        themeBtnLanding.title = 'Theme: ' + theme;
+        localStorage.setItem('theme', theme);
+      }
+
+      function cycleTheme() {
+        const current = localStorage.getItem('theme') || 'auto';
+        const next = themeOrder[(themeOrder.indexOf(current) + 1) % themeOrder.length];
+        applyTheme(next);
+      }
+
+      themeBtn.addEventListener('click', cycleTheme);
+      themeBtnLanding.addEventListener('click', cycleTheme);
+
+      applyTheme(localStorage.getItem('theme') || 'auto');
 
       // --- Font toggle ---
 
@@ -519,7 +804,7 @@
         localStorage.setItem('fontPref', pref);
       }
 
-      fontToggle.addEventListener('click', (e) => {
+      $('#font-toggle').addEventListener('click', (e) => {
         if (e.target.tagName === 'BUTTON') {
           setFont(e.target.dataset.font);
         }
@@ -589,12 +874,12 @@
       }
 
       function setSubtitles(stats) {
-        $('#sub-days').textContent = "That's " + formatNumber(stats.days / 7) + ' weeks, or about ' + stats.ageYears + ' years';
-        $('#sub-hours').textContent = formatNumber(stats.hours / 24) + ' of those were nighttime';
-        $('#sub-heartbeats').textContent = 'At an average resting rate of 72 beats per minute';
-        $('#sub-breaths').textContent = 'About 16 breaths every minute, without thinking about it';
-        $('#sub-moons').textContent = 'One full lunar cycle every 29.53 days';
-        $('#sub-orbits').textContent = 'Traveling at 107,000 km/h around the sun';
+        $('#sub-days').textContent = formatNumber(stats.days / 7) + ' weeks, or about ' + stats.ageYears + ' years';
+        $('#sub-hours').textContent = 'Roughly ' + formatNumber(stats.hours / 3) + ' spent sleeping';
+        $('#sub-heartbeats').textContent = 'At ~72 beats per minute';
+        $('#sub-breaths').textContent = '~16 breaths every minute';
+        $('#sub-moons').textContent = 'One cycle every 29.53 days';
+        $('#sub-orbits').textContent = 'At 107,000 km/h';
 
         const daysLeft = Math.ceil((new Date(new Date().getFullYear() + 1, 0, 1) - new Date()) / (1000 * 60 * 60 * 24));
         $('#sub-year').textContent = daysLeft + ' days left in ' + new Date().getFullYear();
@@ -603,7 +888,7 @@
         if (useMs) {
           $('#sub-milestone').textContent = formatNumber(stats.nextMilestone) + ' days alive is coming up';
         } else {
-          $('#sub-milestone').textContent = 'Your next birthday is in ' + stats.daysToBirthday + ' days';
+          $('#sub-milestone').textContent = 'Birthday in ' + stats.daysToBirthday + ' days';
         }
       }
 
@@ -637,9 +922,9 @@
         requestAnimationFrame(tick);
       }
 
-      // --- IntersectionObserver ---
+      // --- Reveal cards with staggered animation ---
 
-      function setupObserver(stats) {
+      function revealCards(stats) {
         const statMap = {
           days: { value: stats.days, decimal: false },
           hours: { value: stats.hours, decimal: false },
@@ -656,42 +941,28 @@
           },
         };
 
-        const observed = new Set();
+        const cards = $$('.card');
+        cards.forEach((card) => {
+          const delay = parseInt(card.dataset.delay, 10) * 80;
 
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
+          setTimeout(() => {
+            card.classList.add('revealed');
 
-              const section = entry.target;
-              const numberEl = section.querySelector('.stat-number');
-              const labelEl = section.querySelector('.stat-label');
-              const subtitleEl = section.querySelector('.stat-subtitle');
-              const progressEl = section.querySelector('.progress-container');
+            const numberEl = card.querySelector('.card-number');
+            const stat = numberEl.dataset.stat;
+            if (stat && statMap[stat]) {
+              const s = statMap[stat];
+              animateNumber(numberEl, s.value, 1500, s.decimal, s.suffix || '');
 
-              numberEl.classList.add('revealed');
-              labelEl.classList.add('revealed');
-              if (subtitleEl) subtitleEl.classList.add('revealed');
-              if (progressEl) progressEl.classList.add('revealed');
-
-              const stat = numberEl.dataset.stat;
-              if (stat && statMap[stat] && !observed.has(stat)) {
-                observed.add(stat);
-                const s = statMap[stat];
-                animateNumber(numberEl, s.value, 1500, s.decimal, s.suffix || '');
-
-                if (stat === 'year') {
-                  setTimeout(() => {
-                    $('#progress-fill').style.width = stats.yearElapsed.toFixed(1) + '%';
-                  }, 100);
-                }
+              if (stat === 'year') {
+                setTimeout(() => {
+                  $('#progress-fill').style.width = stats.yearElapsed.toFixed(1) + '%';
+                  $('#thermo-mercury').style.height = stats.yearElapsed.toFixed(1) + '%';
+                }, 100);
               }
-            });
-          },
-          { threshold: 0.4 }
-        );
-
-        $$('.section').forEach((sec) => observer.observe(sec));
+            }
+          }, delay);
+        });
       }
 
       // --- Launch dashboard ---
@@ -701,12 +972,12 @@
         setSubtitles(stats);
 
         landing.classList.add('hidden');
+        themeBtnLanding.classList.add('hidden');
 
         setTimeout(() => {
           dashboard.classList.add('active');
-          fontToggle.classList.add('visible');
-          resetBtn.classList.add('visible');
-          setupObserver(stats);
+          topBar.classList.add('visible');
+          revealCards(stats);
         }, 500);
       }
 
@@ -722,22 +993,18 @@
 
       // --- Reset ---
 
-      resetBtn.addEventListener('click', () => {
+      $('#reset-btn').addEventListener('click', () => {
         localStorage.removeItem('birthday');
         dashboard.classList.remove('active');
-        fontToggle.classList.remove('visible');
-        resetBtn.classList.remove('visible');
+        topBar.classList.remove('visible');
         landing.classList.remove('hidden');
+        themeBtnLanding.classList.remove('hidden');
         input.value = '';
 
-        $$('.stat-number').forEach((el) => {
-          el.classList.remove('revealed');
-          el.textContent = '0';
-        });
-        $$('.stat-label').forEach((el) => el.classList.remove('revealed'));
-        $$('.stat-subtitle').forEach((el) => el.classList.remove('revealed'));
-        $$('.progress-container').forEach((el) => el.classList.remove('revealed'));
+        $$('.card-number').forEach((el) => el.textContent = '0');
+        $$('.card').forEach((el) => el.classList.remove('revealed'));
         $('#progress-fill').style.width = '0';
+        $('#thermo-mercury').style.height = '0';
       });
 
       // --- Auto-launch if birthday stored ---
